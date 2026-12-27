@@ -1,0 +1,166 @@
+# QuickLaunch Configuration
+# ==============================================================================
+# Professional-grade fuzzy search launcher for Ubuntu Linux
+# Edit this file to add project paths, customize commands, or tune keybindings.
+# Changes will be hot-reloaded automatically by the running daemon.
+# ==============================================================================
+
+version: 1
+
+# Global Hotkey Configuration
+# ------------------------------------------------------------------------------
+hotkey:
+  # Key combination: default is Ctrl+Alt+Space
+  # Supported syntax: "Ctrl+Alt+Space", "<Control><Alt>space", "Super+Space"
+  binding: "Ctrl+Alt+Space"
+  action: "toggle"
+
+# UI Appearance & Behavior
+# ------------------------------------------------------------------------------
+ui:
+  # Window width in pixels (default: 680)
+  width: 680
+
+  # Maximum list content height in pixels before scrolling
+  max_height: 460
+
+  # Number of visible results returned per query
+  max_results: 9
+
+  # Search box placeholder text
+  placeholder: "Search projects, workspaces, commands... (Esc to close)"
+
+  # Automatically hide the popup when clicking outside or switching apps
+  hide_on_focus_lost: true
+
+  # Theme mode ("dark" is currently default)
+  theme: "dark"
+
+# Frecency Ranking Engine (Frequency + Recency)
+# ------------------------------------------------------------------------------
+frecency:
+  # When enabled, frequently and recently opened items float to the top
+  enabled: true
+
+  # Weight of frecency in search score (0.0 to 1.0; 0.25 is recommended)
+  weight: 0.25
+
+  # Recency decay half-life in days
+  half_life_days: 14.0
+
+# Search Sources (Plugins)
+# ------------------------------------------------------------------------------
+sources:
+  # 1. Desktop Applications (Chrome, Firefox, Terminal, Settings, etc.)
+  applications:
+    enabled: true
+    app_dirs:
+      - "~/.local/share/applications"
+      - "/usr/share/applications"
+      - "/usr/local/share/applications"
+      - "/var/lib/snapd/desktop/applications"
+      - "/var/lib/flatpak/exports/share/applications"
+      - "~/.local/share/flatpak/exports/share/applications"
+
+  # 2. Project Folders Scanner
+  projects:
+    enabled: true
+
+    # Root folders to recursively scan for projects
+    root_dirs:
+      - "~/Projects"
+      - "~/Desktop/Projects"
+      - "~/Desktop/CourseMaterials"
+      - "~/dev"
+      - "~/Documents"
+
+    # Search depth (1 or 2 levels recommended for sub-10ms scanning)
+    max_depth: 2
+
+    # Files/folders that mark a directory as a project root
+    project_markers:
+      - ".git"
+      - "package.json"
+      - "pyproject.toml"
+      - "Cargo.toml"
+      - "go.mod"
+      - "composer.json"
+      - "pom.xml"
+      - "Makefile"
+      - "CMakeLists.txt"
+
+    # Noisy directories to ignore during indexing
+    ignore_patterns:
+      - "node_modules"
+      - ".git"
+      - "venv"
+      - ".venv"
+      - "env"
+      - "__pycache__"
+      - "target"
+      - "dist"
+      - "build"
+      - ".cache"
+      - ".idea"
+      - ".vscode"
+
+    # Periodic background scan interval in minutes (0 to disable)
+    refresh_interval_minutes: 10
+
+    # Watch filesystem for changes (watchdog/inotify)
+    watch_filesystem: true
+
+  # 2. VS Code Workspaces
+  vscode:
+    enabled: true
+
+    # Storage paths where VS Code keeps recent workspaces and sessions
+    storage_paths:
+      - "~/.config/Code/User/globalStorage/storage.json"
+      - "~/.config/Code/User/workspaceStorage"
+      - "~/.config/VSCodium/User/globalStorage/storage.json"
+      - "~/.config/Cursor/User/globalStorage/storage.json"
+
+    # Refresh interval in minutes
+    refresh_interval_minutes: 5
+
+  # 3. Saved Terminal & Background Commands
+  commands:
+    enabled: true
+    items:
+      - name: "System Package Update"
+        command: "sudo apt update && sudo apt upgrade -y"
+        run_in_terminal: true
+        description: "Fetch Ubuntu updates and upgrade packages"
+        tags: ["apt", "update", "system", "upgrade"]
+
+      - name: "Docker Status"
+        command: "docker ps -a"
+        run_in_terminal: true
+        description: "List all running and stopped Docker containers"
+        tags: ["docker", "containers", "ps"]
+
+      - name: "Disk Usage Analyzer (NCurses)"
+        command: "ncdu ~"
+        run_in_terminal: true
+        description: "Interactive visual disk usage explorer for home directory"
+        tags: ["disk", "storage", "ncdu", "space"]
+
+      - name: "System Monitor"
+        command: "gnome-system-monitor"
+        run_in_terminal: false
+        description: "Open GNOME System Monitor GUI"
+        tags: ["system", "monitor", "cpu", "ram", "gui"]
+
+      - name: "Git Status in Tools"
+        command: "git status"
+        working_dir: "~/Desktop/Projects/SideProjects/Tools"
+        run_in_terminal: true
+        description: "Show working tree status for Tools repository"
+        tags: ["git", "status", "tools"]
+
+      - name: "Network Interfaces & IP"
+        command: "ip -c a"
+        run_in_terminal: true
+        description: "Display network interface addresses with color output"
+        tags: ["network", "ip", "net"]

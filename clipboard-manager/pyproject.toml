@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clipmgr"
+version = "1.0.0"
+description = "Advanced, professional-grade clipboard manager for Ubuntu Linux"
+readme = "README.md"
+authors = [{ name = "Google DeepMind Advanced Agentic Coding" }]
+requires-python = ">=3.9"
+dependencies = [
+    "rapidfuzz>=3.0.0",
+    "pyyaml>=6.0",
+    "cryptography>=41.0.0",
+]
+
+[project.scripts]
+clipmgr = "clipmgr.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]

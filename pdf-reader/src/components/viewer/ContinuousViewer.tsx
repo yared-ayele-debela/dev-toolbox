@@ -20,6 +20,12 @@ export const ContinuousViewer: React.FC<ContinuousViewerProps> = ({ tab, doc }) 
   // Track which page numbers are within the virtual window
   const [visiblePages, setVisiblePages] = useState<Set<number>>(new Set([1, 2, 3]));
   const pageRefs = useRef<Map<number, HTMLDivElement>>(new Map());
+  const currentPageRef = useRef(tab.currentPage);
+  const isInternalScrollRef = useRef(false);
+
+  useEffect(() => {
+    currentPageRef.current = tab.currentPage;
+  }, [tab.currentPage]);
 
   // Listen to container resizing
   useEffect(() => {
@@ -120,8 +126,9 @@ export const ContinuousViewer: React.FC<ContinuousViewerProps> = ({ tab, doc }) 
 
         if (bestEntry) {
           const pageNum = Number((bestEntry as IntersectionObserverEntry).target.getAttribute('data-page-wrapper'));
-          if (!isNaN(pageNum) && pageNum !== tab.currentPage) {
-            setCurrentPage(tab.id, pageNum);
+          if (!isNaN(pageNum) && pageNum !== currentPageRef.current) {
+            isInternalScrollRef.current = true;
+            setCurrentPage(tab.id, pageNum, { fromScroll: true });
           }
         }
       },
@@ -142,8 +149,7 @@ export const ContinuousViewer: React.FC<ContinuousViewerProps> = ({ tab, doc }) 
     };
   }, [tab.totalPages, tab.pageDimensions, computedScale, setCurrentPage, tab.id]);
 
-  // Scroll to current page when changed externally (e.g. via toolbar jump)
-  const isInternalScrollRef = useRef(false);
+  // Scroll to current page when changed externally (e.g. via toolbar, outline, bookmark, thumbnail, search, or jump history)
   useEffect(() => {
     if (isInternalScrollRef.current) {
       isInternalScrollRef.current = false;
@@ -152,16 +158,9 @@ export const ContinuousViewer: React.FC<ContinuousViewerProps> = ({ tab, doc }) 
 
     const targetEl = pageRefs.current.get(tab.currentPage);
     if (targetEl && containerRef.current) {
-      // Check if already in viewport
-      const containerRect = containerRef.current.getBoundingClientRect();
-      const pageRect = targetEl.getBoundingClientRect();
-      const isPartiallyVisible = pageRect.top < containerRect.bottom && pageRect.bottom > containerRect.top;
-
-      if (!isPartiallyVisible) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-  }, [tab.currentPage]);
+  }, [tab.currentPage, tab.navigationNonce]);
 
   return (
     <div
@@ -185,6 +184,8 @@ export const ContinuousViewer: React.FC<ContinuousViewerProps> = ({ tab, doc }) 
             >
               <PDFPageCanvas
                 doc={doc}
+                tabId={tab.id}
+                docKey={tab.docKey}
                 pageNumber={pageNum}
                 scale={computedScale}
                 rotation={tab.rotation}

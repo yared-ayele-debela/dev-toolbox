@@ -74,17 +74,13 @@ export const SinglePageView: React.FC<SinglePageViewProps> = ({ tab, doc }) => {
   };
 
   return (
-    <div
-      ref={containerRef}
-      onWheel={handleWheel}
-      className="relative flex-1 w-full h-full overflow-auto bg-zinc-900/90 flex items-center justify-center p-8 select-none"
-    >
+    <div className="relative flex-1 w-full h-full overflow-hidden">
       {/* Floating Prev/Next navigation controls */}
       <button
         onClick={() => setCurrentPage(tab.id, tab.currentPage - 1)}
         disabled={tab.currentPage <= 1}
         title="Previous Page (Left Arrow, Page Up)"
-        className={`fixed left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-zinc-800/80 text-zinc-200 hover:bg-zinc-700/90 hover:text-white border border-zinc-700/50 shadow-xl backdrop-blur-sm transition-all z-10 ${
+        className={`absolute left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-zinc-800/80 text-zinc-200 hover:bg-zinc-700/90 hover:text-white border border-zinc-700/50 shadow-xl backdrop-blur-sm transition-all z-30 ${
           tab.currentPage <= 1 ? 'opacity-20 pointer-events-none' : 'opacity-70 hover:opacity-100 hover:scale-105'
         }`}
       >
@@ -95,24 +91,32 @@ export const SinglePageView: React.FC<SinglePageViewProps> = ({ tab, doc }) => {
         onClick={() => setCurrentPage(tab.id, tab.currentPage + 1)}
         disabled={tab.currentPage >= tab.totalPages}
         title="Next Page (Right Arrow, Page Down)"
-        className={`fixed right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-zinc-800/80 text-zinc-200 hover:bg-zinc-700/90 hover:text-white border border-zinc-700/50 shadow-xl backdrop-blur-sm transition-all z-10 ${
+        className={`absolute right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-zinc-800/80 text-zinc-200 hover:bg-zinc-700/90 hover:text-white border border-zinc-700/50 shadow-xl backdrop-blur-sm transition-all z-30 ${
           tab.currentPage >= tab.totalPages ? 'opacity-20 pointer-events-none' : 'opacity-70 hover:opacity-100 hover:scale-105'
         }`}
       >
         <ChevronRight className="w-6 h-6" />
       </button>
 
-      {/* Page Canvas */}
-      <div className="flex items-center justify-center m-auto">
-        <PDFPageCanvas
-          doc={doc}
-          pageNumber={tab.currentPage}
-          scale={computedScale}
-          rotation={tab.rotation}
-          expectedWidth={dim.width}
-          expectedHeight={dim.height}
-          isVisible={true}
-        />
+      <div
+        ref={containerRef}
+        onWheel={handleWheel}
+        className="relative w-full h-full overflow-auto bg-zinc-900/90 flex items-center justify-center p-8 select-none"
+      >
+        {/* Page Canvas */}
+        <div className="flex items-center justify-center m-auto">
+          <PDFPageCanvas
+            doc={doc}
+            tabId={tab.id}
+            docKey={tab.docKey}
+            pageNumber={tab.currentPage}
+            scale={computedScale}
+            rotation={tab.rotation}
+            expectedWidth={dim.width}
+            expectedHeight={dim.height}
+            isVisible={true}
+          />
+        </div>
       </div>
     </div>
   );

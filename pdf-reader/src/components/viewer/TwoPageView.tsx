@@ -97,17 +97,13 @@ export const TwoPageView: React.FC<TwoPageViewProps> = ({ tab, doc }) => {
   };
 
   return (
-    <div
-      ref={containerRef}
-      onWheel={handleWheel}
-      className="relative flex-1 w-full h-full overflow-auto bg-zinc-900/90 flex items-center justify-center p-8 select-none"
-    >
+    <div className="relative flex-1 w-full h-full overflow-hidden">
       {/* Navigation arrows */}
       <button
         onClick={handlePrevSpread}
         disabled={leftPage <= 1}
         title="Previous Spread (Page Up, Left Arrow)"
-        className={`fixed left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-zinc-800/80 text-zinc-200 hover:bg-zinc-700/90 hover:text-white border border-zinc-700/50 shadow-xl backdrop-blur-sm transition-all z-10 ${
+        className={`absolute left-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-zinc-800/80 text-zinc-200 hover:bg-zinc-700/90 hover:text-white border border-zinc-700/50 shadow-xl backdrop-blur-sm transition-all z-30 ${
           leftPage <= 1 ? 'opacity-20 pointer-events-none' : 'opacity-70 hover:opacity-100 hover:scale-105'
         }`}
       >
@@ -118,40 +114,50 @@ export const TwoPageView: React.FC<TwoPageViewProps> = ({ tab, doc }) => {
         onClick={handleNextSpread}
         disabled={!rightPage || rightPage >= tab.totalPages}
         title="Next Spread (Page Down, Right Arrow)"
-        className={`fixed right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-zinc-800/80 text-zinc-200 hover:bg-zinc-700/90 hover:text-white border border-zinc-700/50 shadow-xl backdrop-blur-sm transition-all z-10 ${
+        className={`absolute right-6 top-1/2 -translate-y-1/2 p-3 rounded-full bg-zinc-800/80 text-zinc-200 hover:bg-zinc-700/90 hover:text-white border border-zinc-700/50 shadow-xl backdrop-blur-sm transition-all z-30 ${
           !rightPage || rightPage >= tab.totalPages ? 'opacity-20 pointer-events-none' : 'opacity-70 hover:opacity-100 hover:scale-105'
         }`}
       >
         <ChevronRight className="w-6 h-6" />
       </button>
 
-      {/* Two Pages side by side (Book Spread) */}
-      <div className="flex items-center justify-center gap-6 m-auto">
-        <div className="relative shadow-2xl rounded">
-          <PDFPageCanvas
-            doc={doc}
-            pageNumber={leftPage}
-            scale={computedScale}
-            rotation={tab.rotation}
-            expectedWidth={leftDim.width}
-            expectedHeight={leftDim.height}
-            isVisible={true}
-          />
-        </div>
-
-        {rightPage && (
+      <div
+        ref={containerRef}
+        onWheel={handleWheel}
+        className="relative w-full h-full overflow-auto bg-zinc-900/90 flex items-center justify-center p-8 select-none"
+      >
+        {/* Two Pages side by side (Book Spread) */}
+        <div className="flex items-center justify-center gap-6 m-auto">
           <div className="relative shadow-2xl rounded">
             <PDFPageCanvas
               doc={doc}
-              pageNumber={rightPage}
+              tabId={tab.id}
+              docKey={tab.docKey}
+              pageNumber={leftPage}
               scale={computedScale}
               rotation={tab.rotation}
-              expectedWidth={rightDim.width}
-              expectedHeight={rightDim.height}
+              expectedWidth={leftDim.width}
+              expectedHeight={leftDim.height}
               isVisible={true}
             />
           </div>
-        )}
+
+          {rightPage && (
+            <div className="relative shadow-2xl rounded">
+              <PDFPageCanvas
+                doc={doc}
+                tabId={tab.id}
+                docKey={tab.docKey}
+                pageNumber={rightPage}
+                scale={computedScale}
+                rotation={tab.rotation}
+                expectedWidth={rightDim.width}
+                expectedHeight={rightDim.height}
+                isVisible={true}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

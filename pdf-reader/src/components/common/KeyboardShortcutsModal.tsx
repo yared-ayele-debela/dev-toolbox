@@ -48,6 +48,26 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({ 
         { keys: ['?'], desc: 'Toggle shortcuts cheatsheet' },
       ],
     },
+    {
+      category: 'Search, Thumbnails & Jump History',
+      items: [
+        { keys: ['Ctrl', 'F'], desc: 'Search text in document (or /)' },
+        { keys: ['F3'], desc: 'Next search match (Shift+F3 prev)' },
+        { keys: ['t'], desc: 'Toggle Page Thumbnails panel' },
+        { keys: ['Alt', '←'], desc: 'Jump back in position history (or [)' },
+        { keys: ['Alt', '→'], desc: 'Jump forward in position history (or ])' },
+      ],
+    },
+    {
+      category: 'Outlines, Bookmarks & Annotations',
+      items: [
+        { keys: ['s'], desc: 'Toggle sidebar (Pages / Outline / Marks / Notes)' },
+        { keys: ['b'], desc: 'Bookmark / unbookmark current page' },
+        { keys: ['h'], desc: 'Toggle Highlighter tool' },
+        { keys: ['a'], desc: 'Toggle Sticky Note Annotation tool' },
+        { keys: ['Esc'], desc: 'Close search / return to Select tool' },
+      ],
+    },
   ];
 
   return (

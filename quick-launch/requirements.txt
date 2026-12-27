@@ -1,0 +1,8 @@
+# QuickLaunch Dependencies
+rapidfuzz>=3.0.0
+pyyaml>=6.0
+PyGObject>=3.40.0
+watchdog>=3.0.0
+
+# Development and testing
+pytest>=7.4.0

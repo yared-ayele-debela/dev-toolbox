@@ -13,6 +13,9 @@ export const useKeyboardNavigation = ({ onToggleShortcutsModal }: KeyboardNaviga
     setActiveTab,
     closeTab,
     setCurrentPage,
+    jumpToPage,
+    jumpBack,
+    jumpForward,
     zoomIn,
     zoomOut,
     resetZoom,
@@ -22,11 +25,65 @@ export const useKeyboardNavigation = ({ onToggleShortcutsModal }: KeyboardNaviga
     setViewMode,
     setMarkdownViewMode,
     openDocument,
+    pdfSidebarOpen,
+    pdfSidebarTab,
+    togglePdfSidebar,
+    setPdfSidebarTab,
+    pdfToolMode,
+    setPdfToolMode,
+    togglePageBookmark,
+    searchByTab,
+    openSearch,
+    closeSearch,
+    nextSearchMatch,
+    prevSearchMatch,
+    triggerMarkdownSearch,
   } = useAppStore();
 
   useEffect(() => {
     const handleKeyDown = async (e: KeyboardEvent) => {
-      // Don't intercept if user is typing inside an input or textarea
+      const activeTab = tabs.find((t) => t.id === activeTabId);
+      const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+
+      // Ctrl+F: Search in active document (works even when focus is inside an input)
+      if (isCtrlOrMeta && e.key.toLowerCase() === 'f') {
+        if (activeTab) {
+          e.preventDefault();
+          if (activeTab.fileType === 'markdown') {
+            triggerMarkdownSearch();
+          } else {
+            openSearch(activeTab.id);
+          }
+        }
+        return;
+      }
+
+      // F3 / Shift+F3: Next / Previous search match in PDF
+      if (e.key === 'F3' && activeTab && activeTab.fileType === 'pdf') {
+        const search = searchByTab[activeTab.id];
+        if (search?.isOpen) {
+          e.preventDefault();
+          if (e.shiftKey) prevSearchMatch(activeTab.id);
+          else nextSearchMatch(activeTab.id);
+        }
+        return;
+      }
+
+      // Alt+Left / Alt+Right: Jump Back / Jump Forward in PDF history
+      if (e.altKey && !isCtrlOrMeta && activeTab && activeTab.fileType === 'pdf') {
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          jumpBack(activeTab.id);
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          jumpForward(activeTab.id);
+          return;
+        }
+      }
+
+      // Don't intercept single-key shortcuts if user is typing inside an input or textarea
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable) {
         if (e.key === 'Escape') {
@@ -34,9 +91,6 @@ export const useKeyboardNavigation = ({ onToggleShortcutsModal }: KeyboardNaviga
         }
         return;
       }
-
-      const activeTab = tabs.find((t) => t.id === activeTabId);
-      const isCtrlOrMeta = e.ctrlKey || e.metaKey;
 
       // Ctrl+O: Open file
       if (isCtrlOrMeta && e.key.toLowerCase() === 'o') {
@@ -177,12 +231,15 @@ export const useKeyboardNavigation = ({ onToggleShortcutsModal }: KeyboardNaviga
 
         case 'Home':
           e.preventDefault();
-          setCurrentPage(activeTab.id, 1);
+          jumpToPage(activeTab.id, 1, { source: 'navigation', label: 'First Page' });
           break;
 
         case 'End':
           e.preventDefault();
-          setCurrentPage(activeTab.id, activeTab.totalPages);
+          jumpToPage(activeTab.id, activeTab.totalPages, {
+            source: 'navigation',
+            label: `Last Page (p.${activeTab.totalPages})`,
+          });
           break;
 
         case 'w':
@@ -220,6 +277,60 @@ export const useKeyboardNavigation = ({ onToggleShortcutsModal }: KeyboardNaviga
           rotateCounterClockwise(activeTab.id);
           break;
 
+        case 's':
+          e.preventDefault();
+          togglePdfSidebar();
+          break;
+
+        case 't':
+          e.preventDefault();
+          if (pdfSidebarOpen && pdfSidebarTab === 'thumbnails') {
+            togglePdfSidebar();
+          } else {
+            setPdfSidebarTab('thumbnails');
+          }
+          break;
+
+        case '/':
+          e.preventDefault();
+          openSearch(activeTab.id);
+          break;
+
+        case '[':
+          e.preventDefault();
+          jumpBack(activeTab.id);
+          break;
+
+        case ']':
+          e.preventDefault();
+          jumpForward(activeTab.id);
+          break;
+
+        case 'b':
+          e.preventDefault();
+          togglePageBookmark(activeTab.id);
+          break;
+
+        case 'h':
+          e.preventDefault();
+          setPdfToolMode(pdfToolMode === 'highlight' ? 'select' : 'highlight');
+          break;
+
+        case 'a':
+          e.preventDefault();
+          setPdfToolMode(pdfToolMode === 'annotate' ? 'select' : 'annotate');
+          break;
+
+        case 'Escape':
+          if (searchByTab[activeTab.id]?.isOpen) {
+            e.preventDefault();
+            closeSearch(activeTab.id);
+          } else if (pdfToolMode !== 'select') {
+            e.preventDefault();
+            setPdfToolMode('select');
+          }
+          break;
+
         default:
           break;
       }
@@ -233,6 +344,9 @@ export const useKeyboardNavigation = ({ onToggleShortcutsModal }: KeyboardNaviga
     setActiveTab,
     closeTab,
     setCurrentPage,
+    jumpToPage,
+    jumpBack,
+    jumpForward,
     zoomIn,
     zoomOut,
     resetZoom,
@@ -242,6 +356,19 @@ export const useKeyboardNavigation = ({ onToggleShortcutsModal }: KeyboardNaviga
     setViewMode,
     setMarkdownViewMode,
     openDocument,
+    pdfSidebarOpen,
+    pdfSidebarTab,
+    togglePdfSidebar,
+    setPdfSidebarTab,
+    pdfToolMode,
+    setPdfToolMode,
+    togglePageBookmark,
+    searchByTab,
+    openSearch,
+    closeSearch,
+    nextSearchMatch,
+    prevSearchMatch,
+    triggerMarkdownSearch,
     onToggleShortcutsModal,
   ]);
 };
