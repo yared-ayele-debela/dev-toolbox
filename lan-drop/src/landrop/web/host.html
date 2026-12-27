@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LanDrop — Host Dashboard</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">LD</div>
+        <div>
+          <div class="brand-title">LanDrop <span class="muted small" id="host-name"></span></div>
+          <div class="brand-sub">Private · Local Wi-Fi Only · No Accounts</div>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <span class="pill pill-success" id="lan-pill">
+          <span class="dot"></span>
+          <span id="lan-ip">Local LAN</span>
+        </span>
+        <span class="pill" id="timer-pill" aria-live="off">
+          Expires in <strong class="mono" id="session-timer">--:--</strong>
+        </span>
+        <button class="btn btn-sm" id="btn-extend" type="button">+10 min</button>
+        <button class="btn btn-sm" id="btn-new-session" type="button">New QR</button>
+        <button class="btn btn-sm btn-danger" id="btn-end-session" type="button">End</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="expired-banner" class="banner banner-danger hidden" role="alert" style="margin-bottom: 16px;">
+      <div class="row-between">
+        <div>
+          <strong>Session expired.</strong> The previous QR link is now closed and no longer accepts transfers.
+        </div>
+        <button class="btn btn-primary btn-sm" id="btn-restart-session" type="button">
+          Start Fresh Session
+        </button>
+      </div>
+    </div>
+
+    <div class="host-grid">
+      <!-- Left Column: QR Pairing & Connected Devices -->
+      <div class="stack">
+        <section class="card" aria-labelledby="qr-heading">
+          <div class="card-header">
+            <h2 class="card-title" id="qr-heading">Scan to Connect</h2>
+            <span class="pill pill-accent" id="peer-count-pill">0 connected</span>
+          </div>
+          <p class="muted" style="margin: 0;">
+            Scan with your phone camera or open the link on another computer on the same Wi-Fi.
+          </p>
+
+          <div class="qr-frame" id="qr-container" aria-label="Session QR code">
+            <span class="muted">Loading QR...</span>
+          </div>
+
+          <div class="stack" style="gap: 10px;">
+            <div class="code-box">
+              <div>
+                <div class="small muted">Verification Code</div>
+                <div class="small muted">Match on both devices</div>
+              </div>
+              <div class="pairing-code" id="pairing-code">--- ---</div>
+            </div>
+
+            <div class="url-box">
+              <span class="url-text" id="peer-url">http://...</span>
+              <button class="btn btn-sm" id="btn-copy-url" type="button">Copy</button>
+            </div>
+
+            <div class="small muted">
+              Received files save to: <span class="mono" id="save-dir"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="peers-heading">
+          <div class="card-header">
+            <h2 class="card-title" id="peers-heading">Connected Devices</h2>
+          </div>
+          <div id="peers-list" class="stack" style="gap: 8px;">
+            <div class="empty-state">No devices connected yet. Scan the QR code above.</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Approvals, Send to Peer, Transfer Activity -->
+      <div class="stack">
+        <section class="card hidden" id="approvals-section" aria-labelledby="approvals-heading" aria-live="polite">
+          <div class="card-header">
+            <h2 class="card-title" id="approvals-heading">Incoming Transfer Approval</h2>
+            <span class="pill pill-warning" id="approvals-count">0 pending</span>
+          </div>
+          <div id="approvals-list" class="stack" style="gap: 12px;"></div>
+        </section>
+
+        <section class="card" aria-labelledby="send-heading">
+          <div class="card-header">
+            <h2 class="card-title" id="send-heading">Send Files to Connected Device</h2>
+          </div>
+
+          <div class="dropzone" id="host-dropzone" tabindex="0" role="button" aria-label="Choose or drop files to send">
+            <div class="dropzone-icon" aria-hidden="true">&#8679;</div>
+            <div class="dropzone-title">Drop files here or click to browse</div>
+            <div class="dropzone-hint">
+              Photos, PDFs, videos, archives — the receiving device will approve before downloading.
+            </div>
+            <input id="host-file-input" class="sr-only" type="file" multiple>
+          </div>
+
+          <div id="host-queue-wrap" class="stack hidden" style="margin-top: 14px; gap: 10px;">
+            <ul id="host-queue-list" class="file-list"></ul>
+            <div id="host-stage-progress" class="hidden">
+              <div class="row-between small muted" style="margin-bottom: 4px;">
+                <span id="host-stage-label">Preparing files...</span>
+                <span id="host-stage-pct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="host-stage-bar"></div>
+              </div>
+            </div>
+            <div class="row-between">
+              <span class="small muted" id="host-queue-summary"></span>
+              <div class="row">
+                <button class="btn btn-sm" id="btn-host-clear" type="button">Clear</button>
+                <button class="btn btn-primary" id="btn-host-send" type="button">
+                  Send Offer to Device
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="activity-heading">
+          <div class="card-header">
+            <h2 class="card-title" id="activity-heading">Transfers</h2>
+            <span class="small muted" id="connection-status">Live</span>
+          </div>
+          <div id="transfers-list" class="stack" style="gap: 12px;" aria-live="polite">
+            <div class="empty-state">
+              No transfers yet. Files sent from a phone or computer will appear here after you approve them.
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/host.js"></script>
+</body>
+</html>

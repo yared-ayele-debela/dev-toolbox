@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LanDrop — Local File Transfer</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner narrow">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">LD</div>
+        <div>
+          <div class="brand-title">LanDrop</div>
+          <div class="brand-sub" id="peer-host-label">Connected over local Wi-Fi</div>
+        </div>
+      </div>
+
+      <div class="topbar-meta">
+        <span class="pill pill-accent">
+          Code <strong class="mono" id="peer-pairing-code">--- ---</strong>
+        </span>
+        <span class="pill" id="peer-timer-pill">
+          <strong class="mono" id="peer-timer">--:--</strong>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container narrow">
+    <div id="peer-expired-banner" class="banner banner-danger hidden" role="alert" style="margin-bottom: 16px;">
+      <strong>Session expired.</strong> Ask the host computer to start a new LanDrop session and scan the new QR code.
+    </div>
+
+    <div class="stack" id="peer-main">
+      <!-- Incoming Files from Host -->
+      <section class="card card-attention hidden" id="incoming-offers-section" aria-labelledby="incoming-heading" aria-live="polite">
+        <div class="card-header">
+          <h2 class="card-title" id="incoming-heading">Incoming Files from Host</h2>
+          <span class="pill pill-warning" id="incoming-count">0 pending</span>
+        </div>
+        <div id="incoming-offers-list" class="stack" style="gap: 12px;"></div>
+      </section>
+
+      <!-- Send Files Card -->
+      <section class="card" aria-labelledby="peer-send-heading">
+        <div class="card-header">
+          <h2 class="card-title" id="peer-send-heading">Send Files</h2>
+          <span class="pill pill-success" id="peer-conn-pill">
+            <span class="dot"></span>Local Wi-Fi
+          </span>
+        </div>
+
+        <div class="stack" style="gap: 12px;">
+          <div>
+            <label for="device-name-input" class="small muted" style="display: block; margin-bottom: 4px;">
+              Your device name (shown on approval prompt)
+            </label>
+            <input id="device-name-input" class="input" type="text" maxlength="64" autocomplete="off">
+          </div>
+
+          <div class="dropzone" id="peer-dropzone" tabindex="0" role="button" aria-label="Tap or drop files to send">
+            <div class="dropzone-icon" aria-hidden="true">&#128228;</div>
+            <div class="dropzone-title">Tap to choose photos, PDFs, or files</div>
+            <div class="dropzone-hint">
+              Or drag &amp; drop here · Sent directly over your local Wi-Fi after host approval.
+            </div>
+            <input id="peer-file-input" class="sr-only" type="file" multiple>
+          </div>
+
+          <div id="peer-queue-wrap" class="stack hidden" style="gap: 10px;">
+            <ul id="peer-queue-list" class="file-list"></ul>
+            <div class="row-between">
+              <span class="small muted" id="peer-queue-summary"></span>
+              <div class="row">
+                <button class="btn btn-sm" id="btn-peer-clear" type="button">Clear</button>
+                <button class="btn btn-primary" id="btn-peer-request" type="button">
+                  Request Transfer
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Transfer Progress & Status -->
+      <section class="card" aria-labelledby="peer-status-heading">
+        <div class="card-header">
+          <h2 class="card-title" id="peer-status-heading">Transfer Status</h2>
+        </div>
+        <div id="peer-transfers-list" class="stack" style="gap: 12px;" aria-live="polite">
+          <div class="empty-state">
+            Choose one or more files above to start a transfer.
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/common.js"></script>
+  <script src="/static/peer.js"></script>
+</body>
+</html>
