@@ -17,7 +17,8 @@ def generate_qr_svg(data: str, *, scale: int = 6, border: int = 2) -> str:
         svgclass="landrop-qr-svg",
         scale=scale,
         border=border,
-        dark="#0f172a",
+        omitsize=True,
+        dark="#09090b",
         light="#ffffff",
     )
     return buf.getvalue().decode("utf-8")

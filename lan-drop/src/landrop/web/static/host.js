@@ -2,6 +2,7 @@
 
 (() => {
   const {
+    ICONS,
     formatBytes,
     formatSpeed,
     formatEta,
@@ -102,7 +103,7 @@
 
     if (expired) {
       els.qrContainer.innerHTML =
-        '<div class="empty-state" style="color:#0f172a"><strong>Session Expired</strong><br>Click "New QR" to start a fresh transfer session.</div>';
+        '<div class="qr-expired-box"><strong>Session Expired</strong>Click "New QR" to start a fresh transfer session.</div>';
       els.timerPill.className = "pill pill-danger";
       els.sessionTimer.textContent = "Expired";
     } else {
@@ -132,6 +133,7 @@
   function renderPeers() {
     const peers = (state.session && state.session.connected_peers) || [];
     els.peerCountPill.textContent = `${peers.length} connected`;
+    els.peerCountPill.className = peers.length > 0 ? "pill pill-success" : "pill";
     if (peers.length === 0) {
       els.peersList.innerHTML =
         '<div class="empty-state">No devices connected yet. Scan the QR code above.</div>';
@@ -141,9 +143,12 @@
       .map(
         (peer) => `
         <div class="file-item">
-          <div class="file-info">
-            <div class="file-name">${escapeHtml(peer.name)}</div>
-            <div class="file-meta mono">${escapeHtml(peer.ip)}</div>
+          <div class="file-lead">
+            <div class="file-glyph" aria-hidden="true">${ICONS.device}</div>
+            <div class="file-info">
+              <div class="file-name">${escapeHtml(peer.name)}</div>
+              <div class="file-meta mono">${escapeHtml(peer.ip)}</div>
+            </div>
           </div>
           <span class="pill pill-success"><span class="dot"></span>Online</span>
         </div>`
@@ -168,28 +173,37 @@
           .map(
             (f) => `
             <li class="file-item">
-              <div class="file-info">
-                <div class="file-name">${escapeHtml(f.safe_name)}</div>
-                <div class="file-meta">${formatBytes(f.size)}</div>
+              <div class="file-lead">
+                <div class="file-glyph" aria-hidden="true">${ICONS.file}</div>
+                <div class="file-info">
+                  <div class="file-name">${escapeHtml(f.safe_name)}</div>
+                  <div class="file-meta mono">${formatBytes(f.size)}</div>
+                </div>
               </div>
             </li>`
           )
           .join("");
         return `
           <div class="transfer-card pending" data-transfer-id="${escapeHtml(t.id)}">
-            <div class="row-between">
-              <div>
-                <strong>${escapeHtml(t.sender_name)}</strong>
-                <span class="small muted mono">(${escapeHtml(t.sender_ip)})</span>
-                wants to send <strong>${t.file_count}</strong> file${t.file_count === 1 ? "" : "s"}
-                (${formatBytes(t.total_bytes)})
+            <div class="transfer-head">
+              <div class="transfer-title-wrap">
+                <div class="dir-badge in" aria-hidden="true">${ICONS.arrowDown}</div>
+                <div>
+                  <div class="transfer-title">
+                    ${escapeHtml(t.sender_name)}
+                    <span class="small muted mono">(${escapeHtml(t.sender_ip)})</span>
+                  </div>
+                  <div class="transfer-telemetry">
+                    Wants to send ${t.file_count} file${t.file_count === 1 ? "" : "s"} · ${formatBytes(t.total_bytes)}
+                  </div>
+                </div>
               </div>
               <span class="pill pill-warning"><span class="dot dot-pulse"></span>Approval required</span>
             </div>
             <ul class="file-list">${filesHtml}</ul>
             <div class="row">
               <button class="btn btn-success" data-action="approve" data-id="${escapeHtml(t.id)}" type="button">
-                Approve Transfer
+                ${ICONS.check} Approve Transfer
               </button>
               <button class="btn btn-danger" data-action="decline" data-id="${escapeHtml(t.id)}" type="button">
                 Decline
@@ -213,10 +227,10 @@
     els.transfersList.innerHTML = activity
       .map((t) => {
         const meta = statusMeta(t.status);
-        const dirLabel =
-          t.direction === "peer_to_host"
-            ? `From ${escapeHtml(t.sender_name)} (${escapeHtml(t.sender_ip)})`
-            : `Sent to device (${t.file_count} file${t.file_count === 1 ? "" : "s"})`;
+        const isIncoming = t.direction === "peer_to_host";
+        const dirLabel = isIncoming
+          ? `From ${escapeHtml(t.sender_name)} (${escapeHtml(t.sender_ip)})`
+          : `Sent to peer (${t.file_count} file${t.file_count === 1 ? "" : "s"})`;
         const isActive = t.status === "approved" || t.status === "transferring" || t.status === "pending_approval";
         const speedText = t.status === "transferring" ? formatSpeed(t.speed_bps) : "";
         const etaText =
@@ -229,6 +243,7 @@
             : t.status === "failed" || t.status === "declined" || t.status === "expired"
             ? "error"
             : "";
+        const pct = Math.round(t.progress_percent);
 
         const filesHtml = t.files
           .map((f) => {
@@ -242,9 +257,12 @@
                 : `${formatBytes(f.bytes_transferred)} / ${formatBytes(f.size)}`;
             return `
               <li class="file-item">
-                <div class="file-info">
-                  <div class="file-name">${escapeHtml(f.safe_name)}</div>
-                  <div class="file-meta">${fDetail}</div>
+                <div class="file-lead">
+                  <div class="file-glyph" aria-hidden="true">${ICONS.file}</div>
+                  <div class="file-info">
+                    <div class="file-name">${escapeHtml(f.safe_name)}</div>
+                    <div class="file-meta mono">${fDetail}</div>
+                  </div>
                 </div>
                 <span class="small muted mono">${Math.round(f.progress_percent)}%</span>
               </li>`;
@@ -253,13 +271,18 @@
 
         return `
           <div class="transfer-card ${meta.card}">
-            <div class="row-between">
-              <div>
-                <strong>${dirLabel}</strong>
-                <div class="small muted">
-                  ${formatBytes(t.transferred_bytes)} / ${formatBytes(t.total_bytes)}
-                  ${speedText ? ` · ${speedText}` : ""}
-                  ${etaText ? ` · ${etaText}` : ""}
+            <div class="transfer-head">
+              <div class="transfer-title-wrap">
+                <div class="dir-badge ${isIncoming ? "in" : "out"}" aria-hidden="true">${
+                  isIncoming ? ICONS.arrowDown : ICONS.arrowUp
+                }</div>
+                <div>
+                  <div class="transfer-title">${dirLabel}</div>
+                  <div class="transfer-telemetry mono">
+                    ${formatBytes(t.transferred_bytes)} / ${formatBytes(t.total_bytes)}${
+                      speedText ? ` · ${speedText}` : ""
+                    }${etaText ? ` · ${etaText}` : ""}
+                  </div>
                 </div>
               </div>
               <div class="row">
@@ -272,13 +295,16 @@
               </div>
             </div>
 
-            <div class="progress-track" role="progressbar" aria-valuenow="${Math.round(t.progress_percent)}" aria-valuemin="0" aria-valuemax="100">
-              <div class="progress-fill ${fillClass}" style="width: ${t.progress_percent}%"></div>
+            <div class="progress-row">
+              <div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-fill ${fillClass}" style="width: ${t.progress_percent}%"></div>
+              </div>
+              <span class="progress-pct">${pct}%</span>
             </div>
 
             ${
               t.error
-                ? `<div class="small" style="color: var(--danger);">${escapeHtml(t.error)}</div>`
+                ? `<div class="small" style="color: var(--danger-text);">${escapeHtml(t.error)}</div>`
                 : ""
             }
 
@@ -300,9 +326,12 @@
       .map(
         (file, idx) => `
         <li class="file-item">
-          <div class="file-info">
-            <div class="file-name">${escapeHtml(file.name)}</div>
-            <div class="file-meta">${formatBytes(file.size)}</div>
+          <div class="file-lead">
+            <div class="file-glyph" aria-hidden="true">${ICONS.file}</div>
+            <div class="file-info">
+              <div class="file-name">${escapeHtml(file.name)}</div>
+              <div class="file-meta mono">${formatBytes(file.size)}</div>
+            </div>
           </div>
           <button class="btn btn-sm" data-remove-idx="${idx}" type="button" aria-label="Remove ${escapeHtml(file.name)}">Remove</button>
         </li>`
@@ -379,7 +408,8 @@
     state.sse = sse;
 
     sse.onopen = () => {
-      els.connectionStatus.textContent = "Live";
+      els.connectionStatus.className = "pill";
+      els.connectionStatus.innerHTML = '<span class="dot" style="color: var(--success);"></span>Live';
     };
 
     sse.addEventListener("state", (ev) => {
@@ -434,14 +464,21 @@
     });
 
     sse.onerror = () => {
-      els.connectionStatus.textContent = "Reconnecting...";
+      els.connectionStatus.className = "pill pill-warning";
+      els.connectionStatus.innerHTML = '<span class="dot dot-pulse"></span>Reconnecting...';
     };
   }
 
   // Event bindings
+  let copyResetTimer = null;
   els.btnCopyUrl.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText(state.peerUrl);
+      els.btnCopyUrl.textContent = "Copied";
+      clearTimeout(copyResetTimer);
+      copyResetTimer = setTimeout(() => {
+        els.btnCopyUrl.textContent = "Copy";
+      }, 1800);
       showToast("Transfer link copied to clipboard.");
     } catch {
       showToast("Select and copy the URL manually.");

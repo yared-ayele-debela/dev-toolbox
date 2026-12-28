@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
   <title>LanDrop — Host Dashboard</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
@@ -10,33 +11,44 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">LD</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16V4m0 0-4 4m4-4 4 4" />
+            <path d="M17 8v12m0 0 4-4m-4 4-4-4" />
+          </svg>
+        </div>
         <div>
-          <div class="brand-title">LanDrop <span class="muted small" id="host-name"></span></div>
-          <div class="brand-sub">Private · Local Wi-Fi Only · No Accounts</div>
+          <div class="brand-title">
+            <span>LanDrop</span>
+            <span class="brand-host" id="host-name"></span>
+          </div>
+          <div class="brand-sub">Local LAN Transfer Utility</div>
         </div>
       </div>
 
       <div class="topbar-meta">
-        <span class="pill pill-success" id="lan-pill">
+        <span class="pill pill-success" id="lan-pill" title="Advertised local network endpoint">
           <span class="dot"></span>
-          <span id="lan-ip">Local LAN</span>
+          <span class="mono" id="lan-ip">Local LAN</span>
         </span>
-        <span class="pill" id="timer-pill" aria-live="off">
-          Expires in <strong class="mono" id="session-timer">--:--</strong>
+        <span class="pill" id="timer-pill" aria-live="off" title="Session time remaining">
+          TTL <strong class="mono" id="session-timer">--:--</strong>
         </span>
-        <button class="btn btn-sm" id="btn-extend" type="button">+10 min</button>
-        <button class="btn btn-sm" id="btn-new-session" type="button">New QR</button>
-        <button class="btn btn-sm btn-danger" id="btn-end-session" type="button">End</button>
+        <div class="toolbar-group" role="group" aria-label="Session controls">
+          <button class="btn" id="btn-extend" type="button" title="Extend session by 10 minutes">+10m</button>
+          <button class="btn" id="btn-new-session" type="button" title="Generate a new session QR code">New QR</button>
+          <button class="btn btn-danger-ghost" id="btn-end-session" type="button" title="Close session immediately">End</button>
+        </div>
+        <button class="btn btn-icon" id="btn-theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme"></button>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <div id="expired-banner" class="banner banner-danger hidden" role="alert" style="margin-bottom: 16px;">
+    <div id="expired-banner" class="banner banner-danger hidden" role="alert" style="margin-bottom: 14px;">
       <div class="row-between">
         <div>
-          <strong>Session expired.</strong> The previous QR link is now closed and no longer accepts transfers.
+          <strong>Session expired.</strong> The previous QR link is closed and no longer accepts transfers.
         </div>
         <button class="btn btn-primary btn-sm" id="btn-restart-session" type="button">
           Start Fresh Session
@@ -45,88 +57,134 @@
     </div>
 
     <div class="host-grid">
-      <!-- Left Column: QR Pairing & Connected Devices -->
+      <!-- Left Pane: Pairing Inspector & Connected Devices -->
       <div class="stack">
         <section class="card" aria-labelledby="qr-heading">
           <div class="card-header">
-            <h2 class="card-title" id="qr-heading">Scan to Connect</h2>
-            <span class="pill pill-accent" id="peer-count-pill">0 connected</span>
+            <h2 class="card-title" id="qr-heading">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <path d="M14 14h3v3h-3zM20 14v3h-1M14 20h7" />
+              </svg>
+              Session Pairing
+            </h2>
+            <span class="pill" id="peer-count-pill">0 connected</span>
           </div>
+
           <p class="muted" style="margin: 0;">
-            Scan with your phone camera or open the link on another computer on the same Wi-Fi.
+            Scan with a phone camera or open the URL on another device on the same Wi-Fi.
           </p>
 
-          <div class="qr-frame" id="qr-container" aria-label="Session QR code">
-            <span class="muted">Loading QR...</span>
+          <div class="qr-stage">
+            <div class="qr-frame" id="qr-container" aria-label="Session QR code">
+              <span class="muted">Loading QR...</span>
+            </div>
           </div>
 
-          <div class="stack" style="gap: 10px;">
+          <div class="meta-group">
             <div class="code-box">
               <div>
-                <div class="small muted">Verification Code</div>
-                <div class="small muted">Match on both devices</div>
+                <div class="field-label" style="margin-bottom: 1px;">Verification Code</div>
+                <div class="small muted">Confirm match on peer</div>
               </div>
               <div class="pairing-code" id="pairing-code">--- ---</div>
             </div>
 
-            <div class="url-box">
-              <span class="url-text" id="peer-url">http://...</span>
-              <button class="btn btn-sm" id="btn-copy-url" type="button">Copy</button>
+            <div>
+              <div class="field-label">Peer Endpoint</div>
+              <div class="url-box">
+                <span class="url-text" id="peer-url">http://...</span>
+                <button class="btn btn-sm" id="btn-copy-url" type="button">Copy</button>
+              </div>
             </div>
 
-            <div class="small muted">
-              Received files save to: <span class="mono" id="save-dir"></span>
+            <div>
+              <div class="field-label">Save Directory</div>
+              <div class="path-well" title="Destination folder for incoming files">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                </svg>
+                <span class="mono" id="save-dir"></span>
+              </div>
             </div>
           </div>
         </section>
 
         <section class="card" aria-labelledby="peers-heading">
           <div class="card-header">
-            <h2 class="card-title" id="peers-heading">Connected Devices</h2>
+            <h2 class="card-title" id="peers-heading">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="2" width="14" height="20" rx="2" />
+                <path d="M12 18h.01" />
+              </svg>
+              Connected Devices
+            </h2>
           </div>
-          <div id="peers-list" class="stack" style="gap: 8px;">
+          <div id="peers-list" class="stack" style="gap: 6px;">
             <div class="empty-state">No devices connected yet. Scan the QR code above.</div>
           </div>
         </section>
       </div>
 
-      <!-- Right Column: Approvals, Send to Peer, Transfer Activity -->
+      <!-- Right Pane: Approval Queue, Outbound Staging, Transfer Log -->
       <div class="stack">
         <section class="card hidden" id="approvals-section" aria-labelledby="approvals-heading" aria-live="polite">
           <div class="card-header">
-            <h2 class="card-title" id="approvals-heading">Incoming Transfer Approval</h2>
+            <h2 class="card-title" id="approvals-heading">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="M12 8v4m0 4h.01" />
+              </svg>
+              Incoming Approval Queue
+            </h2>
             <span class="pill pill-warning" id="approvals-count">0 pending</span>
           </div>
-          <div id="approvals-list" class="stack" style="gap: 12px;"></div>
+          <div id="approvals-list" class="stack" style="gap: 10px;"></div>
         </section>
 
         <section class="card" aria-labelledby="send-heading">
           <div class="card-header">
-            <h2 class="card-title" id="send-heading">Send Files to Connected Device</h2>
+            <h2 class="card-title" id="send-heading">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              Send Files to Peer
+            </h2>
+            <span class="small muted">Explicit peer approval required</span>
           </div>
 
           <div class="dropzone" id="host-dropzone" tabindex="0" role="button" aria-label="Choose or drop files to send">
-            <div class="dropzone-icon" aria-hidden="true">&#8679;</div>
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
             <div class="dropzone-title">Drop files here or click to browse</div>
             <div class="dropzone-hint">
-              Photos, PDFs, videos, archives — the receiving device will approve before downloading.
+              Photos, PDFs, videos, or archives — staged locally until the peer approves download.
             </div>
             <input id="host-file-input" class="sr-only" type="file" multiple>
           </div>
 
-          <div id="host-queue-wrap" class="stack hidden" style="margin-top: 14px; gap: 10px;">
+          <div id="host-queue-wrap" class="stack hidden" style="margin-top: 12px; gap: 10px;">
             <ul id="host-queue-list" class="file-list"></ul>
             <div id="host-stage-progress" class="hidden">
-              <div class="row-between small muted" style="margin-bottom: 4px;">
-                <span id="host-stage-label">Preparing files...</span>
-                <span id="host-stage-pct">0%</span>
+              <div class="row-between small muted" style="margin-bottom: 5px;">
+                <span id="host-stage-label">Staging files...</span>
+                <span class="mono" id="host-stage-pct">0%</span>
               </div>
               <div class="progress-track">
                 <div class="progress-fill" id="host-stage-bar"></div>
               </div>
             </div>
             <div class="row-between">
-              <span class="small muted" id="host-queue-summary"></span>
+              <span class="small muted mono" id="host-queue-summary"></span>
               <div class="row">
                 <button class="btn btn-sm" id="btn-host-clear" type="button">Clear</button>
                 <button class="btn btn-primary" id="btn-host-send" type="button">
@@ -139,18 +197,30 @@
 
         <section class="card" aria-labelledby="activity-heading">
           <div class="card-header">
-            <h2 class="card-title" id="activity-heading">Transfers</h2>
-            <span class="small muted" id="connection-status">Live</span>
+            <h2 class="card-title" id="activity-heading">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+              Transfer Activity
+            </h2>
+            <span class="pill" id="connection-status"><span class="dot" style="color: var(--success);"></span>Live</span>
           </div>
-          <div id="transfers-list" class="stack" style="gap: 12px;" aria-live="polite">
+          <div id="transfers-list" class="stack" style="gap: 10px;" aria-live="polite">
             <div class="empty-state">
-              No transfers yet. Files sent from a phone or computer will appear here after you approve them.
+              No transfers yet. Approved incoming and outgoing transfers appear here in real time.
             </div>
           </div>
         </section>
       </div>
     </div>
   </main>
+
+  <footer class="status-footer">
+    <div class="status-footer-inner">
+      <span>Local-network-only · No accounts · No cloud relay</span>
+      <span class="mono">Loopback Host Console</span>
+    </div>
+  </footer>
 
   <script src="/static/common.js"></script>
   <script src="/static/host.js"></script>

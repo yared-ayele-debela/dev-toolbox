@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
   <title>LanDrop — Local File Transfer</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
@@ -10,7 +11,12 @@
   <header class="topbar">
     <div class="topbar-inner narrow">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">LD</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16V4m0 0-4 4m4-4 4 4" />
+            <path d="M17 8v12m0 0 4-4m-4 4-4-4" />
+          </svg>
+        </div>
         <div>
           <div class="brand-title">LanDrop</div>
           <div class="brand-sub" id="peer-host-label">Connected over local Wi-Fi</div>
@@ -18,18 +24,19 @@
       </div>
 
       <div class="topbar-meta">
-        <span class="pill pill-accent">
+        <span class="pill" title="Match this code with the host screen">
           Code <strong class="mono" id="peer-pairing-code">--- ---</strong>
         </span>
-        <span class="pill" id="peer-timer-pill">
+        <span class="pill" id="peer-timer-pill" title="Session time remaining">
           <strong class="mono" id="peer-timer">--:--</strong>
         </span>
+        <button class="btn btn-icon" id="btn-theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle color theme"></button>
       </div>
     </div>
   </header>
 
   <main class="container narrow">
-    <div id="peer-expired-banner" class="banner banner-danger hidden" role="alert" style="margin-bottom: 16px;">
+    <div id="peer-expired-banner" class="banner banner-danger hidden" role="alert" style="margin-bottom: 14px;">
       <strong>Session expired.</strong> Ask the host computer to start a new LanDrop session and scan the new QR code.
     </div>
 
@@ -37,16 +44,30 @@
       <!-- Incoming Files from Host -->
       <section class="card card-attention hidden" id="incoming-offers-section" aria-labelledby="incoming-heading" aria-live="polite">
         <div class="card-header">
-          <h2 class="card-title" id="incoming-heading">Incoming Files from Host</h2>
+          <h2 class="card-title" id="incoming-heading">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            Incoming Files from Host
+          </h2>
           <span class="pill pill-warning" id="incoming-count">0 pending</span>
         </div>
-        <div id="incoming-offers-list" class="stack" style="gap: 12px;"></div>
+        <div id="incoming-offers-list" class="stack" style="gap: 10px;"></div>
       </section>
 
       <!-- Send Files Card -->
       <section class="card" aria-labelledby="peer-send-heading">
         <div class="card-header">
-          <h2 class="card-title" id="peer-send-heading">Send Files</h2>
+          <h2 class="card-title" id="peer-send-heading">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            Send Files
+          </h2>
           <span class="pill pill-success" id="peer-conn-pill">
             <span class="dot"></span>Local Wi-Fi
           </span>
@@ -54,17 +75,23 @@
 
         <div class="stack" style="gap: 12px;">
           <div>
-            <label for="device-name-input" class="small muted" style="display: block; margin-bottom: 4px;">
-              Your device name (shown on approval prompt)
+            <label for="device-name-input" class="field-label">
+              Device Name (shown on host approval prompt)
             </label>
             <input id="device-name-input" class="input" type="text" maxlength="64" autocomplete="off">
           </div>
 
           <div class="dropzone" id="peer-dropzone" tabindex="0" role="button" aria-label="Tap or drop files to send">
-            <div class="dropzone-icon" aria-hidden="true">&#128228;</div>
-            <div class="dropzone-title">Tap to choose photos, PDFs, or files</div>
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+            </div>
+            <div class="dropzone-title">Tap to select photos, PDFs, or files</div>
             <div class="dropzone-hint">
-              Or drag &amp; drop here · Sent directly over your local Wi-Fi after host approval.
+              Or drag &amp; drop here · Streamed directly over local Wi-Fi once approved.
             </div>
             <input id="peer-file-input" class="sr-only" type="file" multiple>
           </div>
@@ -72,7 +99,7 @@
           <div id="peer-queue-wrap" class="stack hidden" style="gap: 10px;">
             <ul id="peer-queue-list" class="file-list"></ul>
             <div class="row-between">
-              <span class="small muted" id="peer-queue-summary"></span>
+              <span class="small muted mono" id="peer-queue-summary"></span>
               <div class="row">
                 <button class="btn btn-sm" id="btn-peer-clear" type="button">Clear</button>
                 <button class="btn btn-primary" id="btn-peer-request" type="button">
@@ -87,16 +114,28 @@
       <!-- Transfer Progress & Status -->
       <section class="card" aria-labelledby="peer-status-heading">
         <div class="card-header">
-          <h2 class="card-title" id="peer-status-heading">Transfer Status</h2>
+          <h2 class="card-title" id="peer-status-heading">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+            </svg>
+            Transfer Status
+          </h2>
         </div>
-        <div id="peer-transfers-list" class="stack" style="gap: 12px;" aria-live="polite">
+        <div id="peer-transfers-list" class="stack" style="gap: 10px;" aria-live="polite">
           <div class="empty-state">
-            Choose one or more files above to start a transfer.
+            Select one or more files above to start a transfer.
           </div>
         </div>
       </section>
     </div>
   </main>
+
+  <footer class="status-footer">
+    <div class="status-footer-inner narrow">
+      <span>Direct local Wi-Fi transfer · Auto-expiring session</span>
+      <span class="mono">SHA-256 Verified</span>
+    </div>
+  </footer>
 
   <script src="/static/common.js"></script>
   <script src="/static/peer.js"></script>

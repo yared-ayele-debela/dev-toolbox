@@ -2,6 +2,7 @@
 
 (() => {
   const {
+    ICONS,
     formatBytes,
     formatSpeed,
     formatEta,
@@ -222,9 +223,12 @@
       .map(
         (file, idx) => `
         <li class="file-item">
-          <div class="file-info">
-            <div class="file-name">${escapeHtml(file.name)}</div>
-            <div class="file-meta">${formatBytes(file.size)}</div>
+          <div class="file-lead">
+            <div class="file-glyph" aria-hidden="true">${ICONS.file}</div>
+            <div class="file-info">
+              <div class="file-name">${escapeHtml(file.name)}</div>
+              <div class="file-meta mono">${formatBytes(file.size)}</div>
+            </div>
           </div>
           <button class="btn btn-sm" data-remove-idx="${idx}" type="button">Remove</button>
         </li>`
@@ -474,27 +478,34 @@
           .map(
             (f) => `
             <li class="file-item">
-              <div class="file-info">
-                <div class="file-name">${escapeHtml(f.safe_name)}</div>
-                <div class="file-meta">${formatBytes(f.size)}</div>
+              <div class="file-lead">
+                <div class="file-glyph" aria-hidden="true">${ICONS.file}</div>
+                <div class="file-info">
+                  <div class="file-name">${escapeHtml(f.safe_name)}</div>
+                  <div class="file-meta mono">${formatBytes(f.size)}</div>
+                </div>
               </div>
             </li>`
           )
           .join("");
         return `
           <div class="transfer-card pending">
-            <div class="row-between">
-              <div>
-                <strong>${escapeHtml(t.sender_name)}</strong> wants to send
-                <strong>${t.file_count}</strong> file${t.file_count === 1 ? "" : "s"}
-                (${formatBytes(t.total_bytes)})
+            <div class="transfer-head">
+              <div class="transfer-title-wrap">
+                <div class="dir-badge in" aria-hidden="true">${ICONS.arrowDown}</div>
+                <div>
+                  <div class="transfer-title">${escapeHtml(t.sender_name)}</div>
+                  <div class="transfer-telemetry">
+                    Wants to send ${t.file_count} file${t.file_count === 1 ? "" : "s"} · ${formatBytes(t.total_bytes)}
+                  </div>
+                </div>
               </div>
               <span class="pill pill-warning"><span class="dot dot-pulse"></span>Approval required</span>
             </div>
             <ul class="file-list">${filesHtml}</ul>
             <div class="row">
               <button class="btn btn-success" data-peer-action="accept" data-id="${escapeHtml(t.id)}" type="button">
-                Approve &amp; Download
+                ${ICONS.download} Approve &amp; Download
               </button>
               <button class="btn btn-danger" data-peer-action="decline" data-id="${escapeHtml(t.id)}" type="button">
                 Decline
@@ -517,10 +528,10 @@
     els.transfersList.innerHTML = activity
       .map((t) => {
         const meta = statusMeta(t.status);
-        const dirText =
-          t.direction === "peer_to_host"
-            ? `Sending to ${escapeHtml(state.hostName)}`
-            : `Receiving from ${escapeHtml(t.sender_name)}`;
+        const isOutgoing = t.direction === "peer_to_host";
+        const dirText = isOutgoing
+          ? `Sending to ${escapeHtml(state.hostName)}`
+          : `Receiving from ${escapeHtml(t.sender_name)}`;
         const canCancel =
           !state.expired &&
           (t.status === "pending_approval" || t.status === "approved" || t.status === "transferring");
@@ -547,6 +558,7 @@
             : t.status === "failed" || t.status === "declined" || t.status === "expired"
             ? "error"
             : "";
+        const pct = Math.round(t.progress_percent);
 
         const filesHtml = t.files
           .map((f) => {
@@ -561,13 +573,16 @@
                 : `${formatBytes(f.bytes_transferred)} / ${formatBytes(f.size)}`;
             return `
               <li class="file-item">
-                <div class="file-info">
-                  <div class="file-name">${escapeHtml(f.safe_name)}</div>
-                  <div class="file-meta">${statusText}</div>
+                <div class="file-lead">
+                  <div class="file-glyph" aria-hidden="true">${ICONS.file}</div>
+                  <div class="file-info">
+                    <div class="file-name">${escapeHtml(f.safe_name)}</div>
+                    <div class="file-meta mono">${statusText}</div>
+                  </div>
                 </div>
                 ${
                   canDownloadFiles
-                    ? `<a class="btn btn-sm" href="${dlUrl}" download="${escapeHtml(f.safe_name)}">Save</a>`
+                    ? `<a class="btn btn-sm" href="${dlUrl}" download="${escapeHtml(f.safe_name)}">${ICONS.download} Save</a>`
                     : `<span class="small muted mono">${Math.round(f.progress_percent)}%</span>`
                 }
               </li>`;
@@ -576,13 +591,18 @@
 
         return `
           <div class="transfer-card ${meta.card}">
-            <div class="row-between">
-              <div>
-                <strong>${dirText}</strong>
-                <div class="small muted">
-                  ${formatBytes(t.transferred_bytes)} / ${formatBytes(t.total_bytes)}
-                  ${speedText ? ` · ${speedText}` : ""}
-                  ${etaText ? ` · ${etaText}` : ""}
+            <div class="transfer-head">
+              <div class="transfer-title-wrap">
+                <div class="dir-badge ${isOutgoing ? "out" : "in"}" aria-hidden="true">${
+                  isOutgoing ? ICONS.arrowUp : ICONS.arrowDown
+                }</div>
+                <div>
+                  <div class="transfer-title">${dirText}</div>
+                  <div class="transfer-telemetry mono">
+                    ${formatBytes(t.transferred_bytes)} / ${formatBytes(t.total_bytes)}${
+                      speedText ? ` · ${speedText}` : ""
+                    }${etaText ? ` · ${etaText}` : ""}
+                  </div>
                 </div>
               </div>
               <div class="row">
@@ -595,19 +615,22 @@
               </div>
             </div>
 
-            <div class="progress-track" role="progressbar" aria-valuenow="${Math.round(t.progress_percent)}" aria-valuemin="0" aria-valuemax="100">
-              <div class="progress-fill ${fillClass}" style="width: ${t.progress_percent}%"></div>
+            <div class="progress-row">
+              <div class="progress-track" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">
+                <div class="progress-fill ${fillClass}" style="width: ${t.progress_percent}%"></div>
+              </div>
+              <span class="progress-pct">${pct}%</span>
             </div>
 
             ${
               missingLocalFiles
-                ? `<div class="small" style="color: var(--warning);">This tab reloaded after requesting, so the selected files are no longer attached. Cancel and pick the files again to send.</div>`
+                ? `<div class="small" style="color: var(--warning-text);">This tab reloaded after requesting, so the selected files are no longer attached. Cancel and pick the files again to send.</div>`
                 : ""
             }
 
             ${
               t.error
-                ? `<div class="small" style="color: var(--danger);">${escapeHtml(t.error)}</div>`
+                ? `<div class="small" style="color: var(--danger-text);">${escapeHtml(t.error)}</div>`
                 : ""
             }
 

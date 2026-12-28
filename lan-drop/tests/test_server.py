@@ -52,6 +52,7 @@ async def test_host_auth_and_qr_state(client_env) -> None:
     assert data["host_name"] == "Workstation"
     assert "<svg" in data["qr_svg"]
     assert "landrop-qr-svg" in data["qr_svg"]
+    assert "viewBox=" in data["qr_svg"]
     assert data["peer_url"].startswith("http://192.168.1.50:8765/s/")
     assert data["session"]["expired"] is False
 

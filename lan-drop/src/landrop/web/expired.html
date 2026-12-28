@@ -3,25 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
   <title>LanDrop — Session Expired</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
   <main class="center-screen">
     <section class="card expired-card">
-      <div class="brand" style="justify-content: center; margin-bottom: 14px;">
-        <div class="brand-mark" aria-hidden="true">LD</div>
+      <div class="brand" style="justify-content: center; margin-bottom: 18px;">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16V4m0 0-4 4m4-4 4 4" />
+            <path d="M17 8v12m0 0 4-4m-4 4-4-4" />
+          </svg>
+        </div>
         <div class="brand-title">LanDrop</div>
       </div>
+
+      <div class="expired-icon" aria-hidden="true">
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      </div>
+
       <span class="pill pill-danger" style="margin-bottom: 12px;">Session Closed</span>
-      <h1 class="card-title" style="font-size: 20px; margin-bottom: 8px;">
+      <h1 style="font-size: 17px; font-weight: 650; margin: 0 0 8px; letter-spacing: -0.015em;">
         This transfer link has expired
       </h1>
-      <p class="muted" style="margin: 0;">
+      <p class="muted" style="margin: 0; line-height: 1.55;">
         For your privacy, LanDrop sessions expire automatically and links cannot be reused once closed.
         Scan a fresh QR code on the host computer to start a new local transfer.
       </p>
     </section>
   </main>
+
+  <script src="/static/common.js"></script>
 </body>
 </html>
