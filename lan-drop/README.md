@@ -4,6 +4,26 @@ Private, account-free file transfer between a phone and computer—or between tw
 
 Move photos, PDFs, videos, and large files directly over your local network without cables, email attachment limits, accounts, or cloud uploads.
 
+## Screenshots
+
+### Host Dashboard (QR Pairing & Session Controls)
+
+![LanDrop Host Dashboard](docs/host-dashboard.png)
+
+### Explicit Incoming Transfer Approval
+
+![Incoming Transfer Approval Queue](docs/incoming-approval.png)
+
+### Live Transfer Activity & Completion
+
+![Completed Transfer Activity](docs/transfer-completed.png)
+
+### Mobile Peer View (Phone Browser — No App Install)
+
+<p align="center">
+  <img src="docs/mobile-peer.png" alt="LanDrop Mobile Peer View" width="320">
+</p>
+
 ## Features
 
 - **QR Code Pairing**: Displays a crisp QR code in both the Host Dashboard and your terminal. Scan with a phone camera or open the URL on another computer—no app install required.
@@ -12,6 +32,7 @@ Move photos, PDFs, videos, and large files directly over your local network with
 - **Auto-Expiring Sessions**: Sessions expire automatically after a configurable timeout (15 minutes by default). Expired links return `410 Gone` and clean up temporary files automatically.
 - **Live Progress & Integrity Verification**: Real-time byte progress bars, transfer speed (MB/s), ETA, cancellation, SHA-256 verification, and atomic `.part` file writes so partial uploads never corrupt your folder.
 - **Local-Network-Only & 100% Offline**: Zero accounts, zero cloud relays, zero external CDNs or fonts. Non-LAN IP addresses are rejected by default, and Host Controls are restricted strictly to `localhost` + an ephemeral host token.
+- **Dark & Light Utility Theme**: Clean desktop/mobile interface with automatic system color-scheme detection and a persistent manual theme toggle.
 
 ## Quick Start
 
