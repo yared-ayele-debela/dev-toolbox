@@ -2,6 +2,9 @@
 
 ClipMgr is a privacy-conscious clipboard history manager for Linux desktops. It captures clipboard changes, categorizes entries, detects sensitive content, and provides a GTK3 search popup for X11 and Wayland sessions.
 
+
+![Clipboard Manager screenshot](docs/image.png)
+
 ## Features
 
 - SQLite clipboard history with full-text search

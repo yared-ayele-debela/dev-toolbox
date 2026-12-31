@@ -2,6 +2,15 @@
 
 AeroPDF is a keyboard-driven desktop PDF and Markdown reader built with Tauri 2, Rust, React 19, and TypeScript.
 
+
+## Screenshots
+
+![AeroPDF screenshot 1](docs/image-copy.png)
+
+![AeroPDF screenshot 2](docs/image-copy-2.png)
+
+![AeroPDF screenshot 3](docs/image-copy-3.png)
+
 ## Features
 
 - PDF viewing with `pdfjs-dist`

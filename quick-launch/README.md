@@ -2,6 +2,9 @@
 
 QuickLaunch is a GTK3 application launcher and command palette for Linux. It indexes desktop applications, project folders, VS Code-family workspaces, and saved commands, then ranks fuzzy matches using a frequency-and-recency frecency model.
 
+
+![QuickLaunch screenshot](docs/image.png)
+
 ## Features
 
 - Fuzzy search for applications and commands

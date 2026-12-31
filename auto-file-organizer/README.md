@@ -4,6 +4,9 @@ File Auto-Organizer is a Linux background service that automatically moves new o
 
 It uses Linux `inotify` events through `watchdog`, so it reacts to filesystem changes without continuously polling directories.
 
+
+![Auto File Organizer screenshot](docs/image.png)
+
 ## Features
 
 - Watches multiple directories, including `~/Downloads` and `~/Desktop`
